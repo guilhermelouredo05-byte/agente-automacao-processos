@@ -1,0 +1,237 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Agente de Automação de Processos — Triagem Inteligente</title>
+<style>
+  :root{--bg:#0f172a;--card:#ffffff;--ink:#0f172a;--muted:#64748b;--accent:#2563eb;
+        --accent2:#0ea5e9;--ok:#15803d;--warn:#b45309;--bad:#b91c1c;--line:#e2e8f0}
+  *{box-sizing:border-box}
+  body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+       background:linear-gradient(160deg,var(--bg),#1e3a5f);color:var(--ink);min-height:100vh}
+  header{color:#fff;padding:28px 20px 8px;max-width:1080px;margin:auto}
+  header h1{margin:0 0 6px;font-size:1.7rem}
+  header p{margin:0;color:#cbd5e1;max-width:760px;line-height:1.5}
+  .badge{display:inline-block;margin-top:12px;padding:5px 12px;border-radius:999px;
+         background:rgba(255,255,255,.14);color:#e0f2fe;font-size:.85rem;border:1px solid rgba(255,255,255,.25)}
+  main{max-width:1080px;margin:auto;padding:18px 20px 40px;display:grid;gap:16px}
+  .card{background:var(--card);border-radius:14px;padding:20px;box-shadow:0 10px 30px rgba(0,0,0,.25)}
+  h2{margin:0 0 12px;font-size:1.05rem}
+  textarea{width:100%;min-height:130px;border:1px solid var(--line);border-radius:10px;
+           padding:12px;font:inherit;resize:vertical}
+  textarea:focus{outline:2px solid var(--accent2);border-color:transparent}
+  .examples{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}
+  .examples button{background:#eff6ff;color:#1d4ed8;border:1px solid #bfdbfe;border-radius:999px;
+                   padding:7px 13px;cursor:pointer;font-size:.85rem}
+  .examples button:hover{background:#dbeafe}
+  .row{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:12px}
+  .primary{background:linear-gradient(90deg,var(--accent),var(--accent2));color:#fff;border:0;
+           border-radius:10px;padding:12px 22px;font-size:1rem;cursor:pointer;font-weight:600}
+  .primary:disabled{opacity:.55;cursor:wait}
+  .ghost{background:#fff;border:1px solid var(--line);border-radius:10px;padding:11px 16px;cursor:pointer}
+  .ghost:hover{background:#f8fafc}
+  .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:14px}
+  .metric{border:1px solid var(--line);border-radius:12px;padding:14px}
+  .metric small{color:var(--muted);text-transform:uppercase;letter-spacing:.04em;font-size:.72rem}
+  .metric strong{display:block;font-size:1.25rem;margin-top:4px}
+  .metric p{margin:6px 0 0;color:var(--muted);font-size:.88rem;line-height:1.45}
+  .pill{display:inline-block;padding:3px 10px;border-radius:999px;font-size:.8rem;font-weight:600}
+  .critica,.alta{background:#fee2e2;color:var(--bad)} .media{background:#fef3c7;color:var(--warn)}
+  .baixa{background:#dcfce7;color:var(--ok)}
+  ul{margin:6px 0;padding-left:20px;line-height:1.55}
+  table{width:100%;border-collapse:collapse;font-size:.92rem}
+  th,td{text-align:left;padding:8px;border-bottom:1px solid var(--line);vertical-align:top}
+  th{color:var(--muted);font-size:.78rem;text-transform:uppercase;letter-spacing:.03em}
+  .ok{color:var(--ok);font-weight:600}.faltando{color:var(--warn);font-weight:600}
+  pre{background:#f8fafc;border:1px solid var(--line);border-radius:10px;padding:14px;
+      white-space:pre-wrap;font-family:inherit;line-height:1.55;margin:0}
+  .alert{border-left:4px solid var(--warn);background:#fffbeb;padding:10px 14px;border-radius:8px;margin:8px 0}
+  .alert.alto{border-color:var(--bad);background:#fef2f2}
+  .hidden{display:none} .muted{color:var(--muted);font-size:.9rem}
+  .history-item{border:1px solid var(--line);border-radius:10px;padding:10px 14px;margin:8px 0;
+                display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap}
+  footer{color:#94a3b8;text-align:center;padding:0 20px 28px;font-size:.85rem}
+  @media(max-width:640px){header h1{font-size:1.35rem}.card{padding:16px}}
+</style>
+</head>
+<body>
+<header>
+  <h1>🤖 Agente de Automação de Processos</h1>
+  <p>Triagem inteligente de solicitações: classifica a área, extrai os dados,
+     valida o que falta, mapeia as próximas etapas do processo e prepara o
+     rascunho de resposta — com justificativas auditáveis em cada decisão.</p>
+  <span class="badge" id="modeBadge">Carregando modo…</span>
+</header>
+
+<main>
+  <section class="card">
+    <h2>1. Cole a solicitação (e-mail, chamado ou mensagem interna)</h2>
+    <div class="examples" id="examples"></div>
+    <textarea id="input" maxlength="10000"
+      placeholder="Ex.: Olá, somos da Empresa Exemplo e precisamos de aumento de limite de crédito de R$ 250.000,00..."></textarea>
+    <div class="row">
+      <button class="primary" id="runBtn">Analisar solicitação</button>
+      <span class="muted" id="counter">0 / 10.000 caracteres · dados fictícios apenas</span>
+    </div>
+    <p class="muted hidden" id="errorBox" role="alert"></p>
+  </section>
+
+  <section class="card hidden" id="resultCard">
+    <h2>2. Resultado da triagem</h2>
+    <div class="grid" id="metrics"></div>
+    <div id="alerts"></div>
+    <h2 style="margin-top:20px">Dados extraídos</h2>
+    <div id="extracted"></div>
+    <h2 style="margin-top:20px">Checklist de validação</h2>
+    <div id="checklist"></div>
+    <h2 style="margin-top:20px">Mapeamento do processo — próximas etapas</h2>
+    <div id="process"></div>
+    <div id="llmBox"></div>
+    <h2 style="margin-top:20px">Rascunho de resposta (revise antes de enviar)</h2>
+    <pre id="draft"></pre>
+    <div class="row">
+      <button class="ghost" id="copyBtn">Copiar rascunho</button>
+      <span class="muted" id="copyMsg"></span>
+    </div>
+  </section>
+
+  <section class="card">
+    <h2>3. Histórico da sessão (auditoria)</h2>
+    <div id="history"><p class="muted">Nenhuma triagem ainda.</p></div>
+    <div class="row">
+      <button class="ghost" id="exportJson">Exportar JSON</button>
+      <button class="ghost" id="exportCsv">Exportar CSV</button>
+    </div>
+  </section>
+</main>
+<footer>Projeto demonstrativo com dados 100% fictícios · Nenhuma resposta é enviada automaticamente — sempre há revisão humana.</footer>
+
+<script>
+"use strict";
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? "").replace(/[&<>"']/g,
+  c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const brl = v => v == null ? "—" :
+  v.toLocaleString("pt-BR", {style:"currency", currency:"BRL"});
+let lastResult = null;
+
+async function loadMode(){
+  const r = await fetch("/api/health"); const d = await r.json();
+  $("modeBadge").textContent = d.modo;
+}
+async function loadExamples(){
+  const r = await fetch("/api/examples"); const items = await r.json();
+  $("examples").innerHTML = items.map((e,i)=>
+    `<button type="button" data-i="${i}">${esc(e.titulo)}</button>`).join("");
+  $("examples").querySelectorAll("button").forEach(btn =>
+    btn.addEventListener("click", () => {
+      $("input").value = items[+btn.dataset.i].texto; updateCounter();
+    }));
+}
+function updateCounter(){
+  $("counter").textContent =
+    `${$("input").value.length.toLocaleString("pt-BR")} / 10.000 caracteres · dados fictícios apenas`;
+}
+$("input").addEventListener("input", updateCounter);
+
+function render(d){
+  lastResult = d;
+  $("resultCard").classList.remove("hidden");
+  const prioClass = d.prioridade.prioridade.toLowerCase()
+    .normalize("NFD").replace(/[\u0300-\u036f]/g,"");
+  $("metrics").innerHTML = `
+    <div class="metric"><small>Área responsável</small>
+      <strong>${esc(d.classificacao.area)}</strong>
+      <p>Confiança ${esc(d.classificacao.confianca)} · ${esc(d.classificacao.motivo)}</p></div>
+    <div class="metric"><small>Tipo de solicitação</small>
+      <strong>${esc(d.tipo.tipo)}</strong>
+      <p>Evidências: ${esc(d.tipo.evidencias.join(", ") || "—")}</p></div>
+    <div class="metric"><small>Prioridade</small>
+      <strong><span class="pill ${prioClass}">${esc(d.prioridade.prioridade)}</span>
+      ${d.prioridade.pontuacao}/100</strong>
+      <p>${esc(d.prioridade.justificativas.join(" "))}</p></div>
+    <div class="metric"><small>Pronta para seguir?</small>
+      <strong>${d.validacao.pronta_para_seguir ? "✅ Sim" : "⚠️ Faltam informações"}</strong>
+      <p>Primeira ação: ${esc(d.processo.primeira_acao)}</p></div>`;
+  $("alerts").innerHTML = d.validacao.alertas.map(a =>
+    `<div class="alert ${esc(a.nivel)}">⚠️ ${esc(a.mensagem)}</div>`).join("");
+  const e = d.extraido;
+  $("extracted").innerHTML = `<table>
+    <tr><th>Campo</th><th>Valor</th></tr>
+    <tr><td>Empresa</td><td>${esc(e.empresa || "Não identificada")}</td></tr>
+    <tr><td>Valor principal</td><td>${brl(e.valor_principal_brl)}</td></tr>
+    <tr><td>Vencimento mais próximo</td>
+        <td>${esc(e.vencimento_mais_proximo?.data_br || "—")}</td></tr>
+    <tr><td>Documentos citados</td>
+        <td>${esc(e.documentos_citados.join(", ") || "Nenhum")}</td></tr>
+    <tr><td>Contato</td><td>${esc([...e.contato.emails, ...e.contato.telefones].join(" · ") || "Não informado")}</td></tr>
+  </table>`;
+  $("checklist").innerHTML = `<table>
+    <tr><th>Item</th><th>Status</th><th>Detalhe</th></tr>
+    ${d.validacao.checklist.map(c =>
+      `<tr><td>${esc(c.item)}</td>
+           <td class="${esc(c.status)}">${c.status === "ok" ? "✅ OK" : "⚠️ Faltando"}</td>
+           <td>${esc(c.detalhe)}</td></tr>`).join("")}
+  </table>`;
+  $("process").innerHTML = `<table>
+    <tr><th>#</th><th>Etapa</th><th>Responsável</th><th>Depende de</th><th>SLA</th></tr>
+    ${d.processo.etapas.map((s,i) =>
+      `<tr><td>${i+1}</td><td>${esc(s.etapa)}</td><td>${esc(s.responsavel)}</td>
+           <td>${esc(s.depende_de)}</td><td>${esc(s.sla)}</td></tr>`).join("")}
+  </table><p class="muted"><strong>Gargalo provável:</strong> ${esc(d.processo.gargalo_provavel)}</p>`;
+  $("llmBox").innerHTML = d.llm && !d.llm.erro ? `
+    <h2 style="margin-top:20px">Enriquecimento por LLM (${esc(d.llm.modelo)})</h2>
+    <p>${esc(d.llm.resumo_executivo)}</p>
+    <p class="muted">Área sugerida pelo LLM: ${esc(d.llm.area_sugerida)} ·
+       Risco principal: ${esc(d.llm.risco_principal)}</p>`
+    : (d.llm?.erro ? `<p class="muted">${esc(d.llm.erro)}</p>` : "");
+  $("draft").textContent = d.rascunho_resposta;
+  $("resultCard").scrollIntoView({behavior:"smooth"});
+}
+
+async function refreshHistory(){
+  const r = await fetch("/api/history"); const items = await r.json();
+  $("history").innerHTML = items.length ? items.slice().reverse().map(h =>
+    `<div class="history-item"><span>#${h.id} · <strong>${esc(h.classificacao.area)}</strong>
+     · ${esc(h.tipo.tipo)}</span>
+     <span class="pill ${esc(h.prioridade.prioridade.toLowerCase())}">${esc(h.prioridade.prioridade)}</span>
+     <span class="muted">${esc(h.criado_em.replace("T"," "))}</span></div>`).join("")
+    : `<p class="muted">Nenhuma triagem ainda.</p>`;
+}
+
+$("runBtn").addEventListener("click", async () => {
+  const btn = $("runBtn"); btn.disabled = true; btn.textContent = "Analisando…";
+  $("errorBox").classList.add("hidden");
+  try{
+    const r = await fetch("/api/triage", {method:"POST",
+      headers:{"Content-Type":"application/json"},
+      body: JSON.stringify({texto: $("input").value})});
+    const d = await r.json();
+    if(!r.ok) throw new Error(d.erro || "Erro inesperado.");
+    render(d); await refreshHistory();
+  }catch(err){
+    $("errorBox").textContent = "⚠️ " + err.message;
+    $("errorBox").classList.remove("hidden");
+  }finally{ btn.disabled = false; btn.textContent = "Analisar solicitação"; }
+});
+$("copyBtn").addEventListener("click", async () => {
+  if(!lastResult) return;
+  await navigator.clipboard.writeText(lastResult.rascunho_resposta);
+  $("copyMsg").textContent = "Copiado ✅";
+});
+async function download(formato){
+  const r = await fetch("/api/export", {method:"POST",
+    headers:{"Content-Type":"application/json"},
+    body: JSON.stringify({formato})});
+  const blob = await r.blob();
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(blob); a.download = `triagens.${formato}`; a.click();
+  URL.revokeObjectURL(a.href);
+}
+$("exportJson").addEventListener("click", () => download("json"));
+$("exportCsv").addEventListener("click", () => download("csv"));
+loadMode(); loadExamples(); refreshHistory();
+</script>
+</body>
+</html>
