@@ -1,5 +1,7 @@
 # 🤖 Agente de Automação de Processos — Triagem Inteligente de Solicitações
 
+▶ Demo ao vivo: https://agente-automacao-processos.onrender.com (plano gratuito — pode levar ~50s para acordar na primeira visita)
+
 Projeto de automação com IA que faz a **triagem automática de solicitações**
 (e-mails, chamados e mensagens internas) de uma empresa de crédito B2B:
 classifica a área responsável, extrai os dados importantes, valida o que
