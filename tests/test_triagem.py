@@ -180,7 +180,7 @@ class TestEngineELlm(unittest.TestCase):
     def test_sem_chave_llm_desligado_e_rotulo_honesto(self):
         with patch.dict(os.environ, {}, clear=True):
             self.assertFalse(llm_available())
-            self.assertIn("sem LLM", mode_label())
+            self.assertIn("Regras auditáveis", mode_label())
             self.assertIsNone(enrich_with_llm("teste", {
                 "classificacao": {"area": "Crédito"},
                 "prioridade": {"prioridade": "Alta"}}))
