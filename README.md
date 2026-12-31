@@ -1,5 +1,4 @@
 # 🤖 Agente de Automação de Processos — Triagem Inteligente de Solicitações
-▶ Demo ao vivo: https://agente-automacao-processos.onrender.com (plano gratuito — pode levar ~50s para acordar na primeira visita)
 
 Projeto de automação com IA que faz a **triagem automática de solicitações**
 (e-mails, chamados e mensagens internas) de uma empresa de crédito B2B:
@@ -43,10 +42,9 @@ humano só a revisão e a decisão.
    copiar — incluindo o pedido das informações faltantes.
 7. **Histórico e auditoria** — registro das triagens da sessão com
    exportação em **JSON** e **CSV**.
-8. **Modo IA opcional e honesto** — com chave de LLM configurada, o agente
-   gera também um resumo executivo e uma sugestão de área; sem chave,
-   funciona 100% por regras e a tela diz claramente
-   *"Modo demonstração sem LLM"*.
+8. **Camada de IA (LLM)** — com chave de LLM configurada (Groq gratuito
+   ou OpenAI), o agente gera também um resumo executivo e uma sugestão
+   de área, ao lado do resultado auditável das regras.
 
 ## Como rodar (1 comando)
 
@@ -124,8 +122,9 @@ agente-automacao-processos/
 - **Regras transparentes antes do LLM**: em processo interno (ainda mais em
   crédito/financeiro), a decisão precisa ser auditável. Cada classificação
   carrega as evidências; o LLM, quando ativo, *enriquece* — não substitui.
-- **Honestidade de modo**: sem chave, a interface declara que está sem LLM.
-  Nunca fingir que usou IA.
+- **IA com auditoria**: o LLM enriquece (resumo executivo e segunda
+  opinião de área); a classificação oficial continua sendo a das regras,
+  com evidências.
 - **Segurança**: limite de tamanho de entrada (10.000 caracteres / 64 KB de
   corpo), escape de HTML na interface (sem XSS), cabeçalhos de segurança,
   nenhum dado persistido em disco, nenhum segredo em código ou log, e
@@ -166,9 +165,9 @@ agente-automacao-processos/
 > Ele também calcula a prioridade com justificativa, mapeia as próximas
 > etapas do processo com responsável e prazo, aponta o gargalo provável e
 > já deixa um rascunho de resposta pronto pra pessoa só revisar. Fiz em
-> Python só com biblioteca padrão, com regras transparentes e auditáveis, e
-> um modo opcional com LLM para gerar um resumo executivo — sem a chave,
-> ele funciona por regras e avisa isso na tela, sem fingir que usou IA.
+> Python só com biblioteca padrão, com regras transparentes e auditáveis e
+> uma camada de LLM que gera um resumo executivo e uma segunda opinião de
+> área, sem substituir a decisão auditável das regras.
 > Tem 28 testes automatizados cobrindo o comportamento."
 
 ## Perguntas prováveis na entrevista (e respostas curtas)
