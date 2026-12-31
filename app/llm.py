@@ -1,6 +1,6 @@
 """Camada de IA (LLM) do agente.
 
-- Com ``GROQ_API_KEY`` (gratuito) ou ``OPENAI_API_KEY`` no ambiente:
+- Com ``GROQ_API_KEY``/``GEMINI_API_KEY`` (gratuitos) ou ``OPENAI_API_KEY`` no ambiente:
   chama a API (via urllib, sem SDK) para gerar um resumo executivo e
   uma sugestão de classificação, mostrados *ao lado* do resultado das
   regras (nunca substituem a auditoria).
@@ -21,6 +21,9 @@ _PROVIDERS = (
     # (variável da chave, URL da API, variável do modelo, modelo padrão)
     ("GROQ_API_KEY", "https://api.groq.com/openai/v1/chat/completions",
      "GROQ_MODEL", "llama-3.3-70b-versatile"),
+    ("GEMINI_API_KEY",
+     "https://generativelanguage.googleapis.com/v1beta/openai/chat/completions",
+     "GEMINI_MODEL", "gemini-2.0-flash"),
     ("OPENAI_API_KEY", "https://api.openai.com/v1/chat/completions",
      "OPENAI_MODEL", "gpt-4o-mini"),
 )
