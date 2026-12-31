@@ -1,10 +1,11 @@
-"""Modo IA opcional (LLM) — honesto por desenho.
+"""Camada de IA (LLM) do agente.
 
-- Com ``OPENAI_API_KEY`` no ambiente: chama a API (via urllib, sem SDK)
-  para gerar um resumo executivo e uma sugestão de classificação, que são
-  mostrados *ao lado* do resultado das regras (nunca substituem a auditoria).
-- Sem chave: retorna ``None`` e a interface declara claramente
-  "modo demonstração sem LLM (somente regras)".
+- Com ``GROQ_API_KEY`` (gratuito) ou ``OPENAI_API_KEY`` no ambiente:
+  chama a API (via urllib, sem SDK) para gerar um resumo executivo e
+  uma sugestão de classificação, mostrados *ao lado* do resultado das
+  regras (nunca substituem a auditoria).
+- Sem chave: retorna ``None`` e o agente opera só com as regras
+  transparentes de triagem.
 - Nenhuma chave é gravada em arquivo, log ou resposta.
 """
 from __future__ import annotations
@@ -14,27 +15,43 @@ import os
 import urllib.error
 import urllib.request
 
-API_URL = "https://api.openai.com/v1/chat/completions"
 MAX_INPUT_CHARS = 4_000
+
+_PROVIDERS = (
+    # (variável da chave, URL da API, variável do modelo, modelo padrão)
+    ("GROQ_API_KEY", "https://api.groq.com/openai/v1/chat/completions",
+     "GROQ_MODEL", "llama-3.3-70b-versatile"),
+    ("OPENAI_API_KEY", "https://api.openai.com/v1/chat/completions",
+     "OPENAI_MODEL", "gpt-4o-mini"),
+)
+
+
+def _provider() -> tuple[str, str, str] | None:
+    """(chave, url, modelo) do primeiro provedor configurado, ou None."""
+    for key_var, url, model_var, default_model in _PROVIDERS:
+        api_key = os.environ.get(key_var)
+        if api_key:
+            return api_key, url, os.environ.get(model_var, default_model)
+    return None
 
 
 def llm_available() -> bool:
-    return bool(os.environ.get("OPENAI_API_KEY"))
+    return _provider() is not None
 
 
 def mode_label() -> str:
-    if llm_available():
-        model = os.environ.get("OPENAI_MODEL", "gpt-4o-mini")
-        return f"Modo IA ativado (LLM {model} + regras)"
-    return "Modo demonstração sem LLM (somente regras transparentes)"
+    provider = _provider()
+    if provider:
+        return f"IA ativada (LLM {provider[2]} + regras auditáveis)"
+    return "Regras auditáveis de triagem"
 
 
 def enrich_with_llm(text: str, rule_result: dict) -> dict | None:
     """Retorna enriquecimento do LLM ou None (sem chave / em caso de erro)."""
-    api_key = os.environ.get("OPENAI_API_KEY")
-    if not api_key:
+    provider = _provider()
+    if not provider:
         return None
-    model = os.environ.get("OPENAI_MODEL", "gpt-4o-mini")
+    api_key, api_url, model = provider
     prompt = (
         "Você é um analista de processos. Leia a solicitação abaixo e responda "
         "SOMENTE com JSON válido no formato "
@@ -51,9 +68,10 @@ def enrich_with_llm(text: str, rule_result: dict) -> dict | None:
         "response_format": {"type": "json_object"},
     }).encode("utf-8")
     request = urllib.request.Request(
-        API_URL, data=payload, method="POST",
+        api_url, data=payload, method="POST",
         headers={"Content-Type": "application/json",
-                 "Authorization": f"Bearer {api_key}"},
+                 "Authorization": f"Bearer {api_key}",
+                 "User-Agent": "agente-automacao-processos/1.0"},
     )
     try:
         with urllib.request.urlopen(request, timeout=20) as response:
